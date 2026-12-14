@@ -19,6 +19,8 @@ func TestBadFlagExitsTwo(t *testing.T) {
 		{"-x", "foo", "."},
 		{"--sub"},
 		{"-sr", `s/a/b/`, "foo", "."},
+		{"--regexp=", "foo", "."},
+		{"-rn=", "foo", "."},
 	} {
 		var out bytes.Buffer
 		cmd := newCommand()
@@ -33,6 +35,27 @@ func TestBadFlagExitsTwo(t *testing.T) {
 		}
 		if !strings.HasPrefix(exitErr.Error(), "ys: ") {
 			t.Errorf("run %v: want a ys: message, got %q", args, exitErr.Error())
+		}
+		if !strings.Contains(out.String(), "USAGE:") {
+			t.Errorf("run %v: want help on stdout, got %q", args, out.String())
+		}
+	}
+}
+
+// TestHelpFlagWithArgs guards -h next to KEY and PATH: it must print help and
+// succeed, not fail with "No help topic" and exit 3.
+func TestHelpFlagWithArgs(t *testing.T) {
+	for _, args := range [][]string{
+		{"-h", "foo", "."},
+		{"foo", ".", "--help"},
+	} {
+		var out bytes.Buffer
+		cmd := newCommand()
+		cmd.Writer = &out
+		cmd.ErrWriter = &bytes.Buffer{}
+		if err := cmd.Run(context.Background(), append([]string{"ys"}, args...)); err != nil {
+			t.Errorf("run %v: want help and no error, got %v", args, err)
+			continue
 		}
 		if !strings.Contains(out.String(), "USAGE:") {
 			t.Errorf("run %v: want help on stdout, got %q", args, out.String())
