@@ -9,7 +9,7 @@ tool (
 )
 
 require (
-	github.com/urfave/cli/v3 v3.15.2
+	github.com/urfave/cli/v3 v3.17.1
 	go.yaml.in/yaml/v4 v4.0.0
 )
 
